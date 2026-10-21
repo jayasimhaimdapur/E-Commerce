@@ -1,0 +1,92 @@
+<!-- Main Angular E-Commerce Application Layout -->
+<div class="min-vh-100 d-flex flex-column bg-light text-dark">
+  
+  <!-- Sticky Navbar with Brand Logo, Developer Badge & Interactive Cart Counter -->
+  <app-navbar 
+    [categories]="categories"
+    [activeCategory]="selectedCategory"
+    (categorySelect)="onCategorySelect($event)"
+    (openAdminModal)="openAdminModal()">
+  </app-navbar>
+
+  <!-- Main Storefront Catalog -->
+  <main class="flex-grow-1">
+    <app-product-list></app-product-list>
+  </main>
+
+  <!-- Slide-out Cart Drawer with Regional Indian Checkout -->
+  <app-cart-drawer></app-cart-drawer>
+
+  <!-- Admin Modal for creating new catalog products -->
+  <app-admin-modal
+    [isOpen]="isAdminModalOpen"
+    (close)="closeAdminModal()"
+    (saved)="onProductSaved($event)">
+  </app-admin-modal>
+
+  <!-- Prominent Footer with Developer Profile Showcase Section -->
+  <footer class="bg-white border-top border-secondary border-opacity-25 mt-5 pt-5 pb-4">
+    <div class="container-xl">
+      
+      <!-- Developer Showcase Card -->
+      <div class="card bg-dark text-white border-0 shadow-lg rounded-4 p-4 p-md-5 mb-4 position-relative overflow-hidden">
+        <div class="position-absolute top-0 end-0 p-4 opacity-10">
+          <i class="bi bi-code-slash" style="font-size: 8rem;"></i>
+        </div>
+
+        <div class="row align-items-center position-relative z-1 g-4">
+          <!-- Avatar & Details -->
+          <div class="col-12 col-md-8 d-flex flex-column flex-sm-row align-items-center align-items-sm-start text-center text-sm-start gap-3">
+            <a href="https://github.com/jayasimhaimdapur" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+              <img 
+                src="https://github.com/jayasimhaimdapur.png" 
+                alt="Jayasimha Imdapur" 
+                class="rounded-circle border border-2 border-primary shadow-sm object-fit-cover" 
+                style="width: 84px; height: 84px;">
+            </a>
+            
+            <div>
+              <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 py-1 px-2.5 rounded-pill mb-2">
+                <span class="spinner-grow spinner-grow-sm text-success me-1" style="width: 0.4rem; height: 0.4rem;" role="status"></span>
+                Lead Full-Stack Architect
+              </span>
+              <h4 class="fw-bold text-white mb-1">
+                Designed and Created by Jayasimha Imdapur
+              </h4>
+              <p class="text-primary-emphasis mb-2 fw-medium">
+                Full-Stack Java Spring Boot &amp; Angular Developer
+              </p>
+              <p class="text-secondary small mb-0" style="max-width: 580px;">
+                Specializing in robust Spring Boot 3 microservices with Spring Data JPA, MySQL 8 transactional integrity, and responsive Angular 18+ standalone component architecture with reactive Signals.
+              </p>
+            </div>
+          </div>
+
+          <!-- Direct GitHub Profile Button -->
+          <div class="col-12 col-md-4 text-center text-md-end">
+            <a 
+              href="https://github.com/jayasimhaimdapur" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="btn btn-primary px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2 fw-semibold">
+              <i class="bi bi-github fs-5"></i>
+              <span>github.com/jayasimhaimdapur</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright and Stack Bar -->
+      <div class="d-flex flex-column flex-md-row align-items-center justify-content-between text-muted small pt-3 border-top gap-2">
+        <div>
+          <strong class="text-dark">APEX COMMERCE</strong> — Indian Rupee (₹) Enterprise Platform
+        </div>
+        <div>
+          Angular 18+ Signals &bull; Bootstrap 5.3 &bull; Spring Boot 3 &bull; MySQL 8.0
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+</div>

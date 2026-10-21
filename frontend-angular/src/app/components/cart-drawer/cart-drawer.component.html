@@ -1,0 +1,295 @@
+<!-- Backdrop -->
+<div 
+  *ngIf="cartService.isCartOpen()" 
+  class="offcanvas-backdrop fade show"
+  (click)="cartService.closeCart()">
+</div>
+
+<!-- Offcanvas Right Drawer -->
+<div 
+  class="offcanvas offcanvas-end shadow-lg" 
+  [class.show]="cartService.isCartOpen()"
+  [style.visibility]="cartService.isCartOpen() ? 'visible' : 'hidden'"
+  tabindex="-1"
+  aria-labelledby="cartDrawerLabel">
+  
+  <!-- Offcanvas Header -->
+  <div class="offcanvas-header border-bottom px-4 py-3 bg-light">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-bag-check-fill text-primary fs-5"></i>
+      <h5 class="offcanvas-title fw-bold text-dark m-0" id="cartDrawerLabel">
+        <span *ngIf="step === 'cart'">Shopping Bag ({{ cartService.totalItemCount() }})</span>
+        <span *ngIf="step === 'shipping'">Delivery &amp; Payment</span>
+        <span *ngIf="step === 'confirmed'">Order Confirmed</span>
+      </h5>
+    </div>
+    <button 
+      type="button" 
+      class="btn-close text-reset" 
+      aria-label="Close cart" 
+      (click)="cartService.closeCart()">
+    </button>
+  </div>
+
+  <!-- Offcanvas Body -->
+  <div class="offcanvas-body d-flex flex-column p-0">
+
+    <!-- STEP 3: Order Confirmed State -->
+    <div *ngIf="step === 'confirmed'" class="p-4 my-auto text-center">
+      <div class="d-inline-flex p-3 rounded-circle bg-success bg-opacity-10 text-success mb-3">
+        <i class="bi bi-check-circle-fill fs-1"></i>
+      </div>
+      <h4 class="fw-bold text-dark">Order Placed Successfully!</h4>
+      <p class="text-muted small mb-2">
+        Thank you for your order. We have sent the confirmation &amp; invoice to 
+        <strong class="text-dark">{{ shippingForm.email }}</strong>.
+      </p>
+      <div class="p-3 bg-light rounded-3 border my-3 text-start small">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="text-muted">Order ID:</span>
+          <span class="fw-bold font-monospace text-primary">{{ orderNumber }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-1">
+          <span class="text-muted">Payment Mode:</span>
+          <span class="fw-semibold text-uppercase">{{ shippingForm.paymentMethod }}</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Shipping To:</span>
+          <span class="text-truncate" style="max-width: 200px;">{{ shippingForm.city }}, {{ shippingForm.state }}</span>
+        </div>
+      </div>
+      <button class="btn btn-primary w-100 py-2 rounded-2" (click)="resetCheckout()">
+        Continue Shopping
+      </button>
+    </div>
+
+    <!-- STEP 2: Indian Shipping & Regional Payment Form -->
+    <div *ngIf="step === 'shipping'" class="flex-grow-1 overflow-y-auto p-4">
+      <button type="button" class="btn btn-link text-decoration-none p-0 mb-3 text-muted small d-flex align-items-center gap-1" (click)="backToCart()">
+        <i class="bi bi-arrow-left"></i> Back to Bag
+      </button>
+
+      <h6 class="fw-bold text-dark mb-3">Shipping Address (India)</h6>
+      <div class="row g-2 mb-4">
+        <div class="col-12">
+          <label class="form-label small text-muted mb-1">Full Name</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="shippingForm.fullName">
+        </div>
+        <div class="col-12">
+          <label class="form-label small text-muted mb-1">Delivery Address</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="shippingForm.address">
+        </div>
+        <div class="col-6">
+          <label class="form-label small text-muted mb-1">City</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="shippingForm.city">
+        </div>
+        <div class="col-6">
+          <label class="form-label small text-muted mb-1">State</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="shippingForm.state">
+        </div>
+        <div class="col-6">
+          <label class="form-label small text-muted mb-1">PIN Code</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="shippingForm.pincode">
+        </div>
+        <div class="col-6">
+          <label class="form-label small text-muted mb-1">Country</label>
+          <input type="text" class="form-control form-control-sm" value="India" disabled>
+        </div>
+      </div>
+
+      <h6 class="fw-bold text-dark mb-3">Select Payment Method</h6>
+      <div class="d-flex flex-column gap-2 mb-4">
+        <!-- UPI Option -->
+        <label class="p-3 border rounded-3 d-flex align-items-center justify-content-between cursor-pointer" [class.border-primary]="shippingForm.paymentMethod === 'upi'" [class.bg-light]="shippingForm.paymentMethod === 'upi'">
+          <div class="d-flex align-items-center gap-2">
+            <input type="radio" name="paymentMethod" value="upi" [(ngModel)]="shippingForm.paymentMethod" class="form-check-input mt-0">
+            <div>
+              <span class="fw-semibold small d-block">UPI (Google Pay, PhonePe, Paytm)</span>
+              <span class="text-muted extra-small">Instant transfer via VPA or QR</span>
+            </div>
+          </div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Recommended</span>
+        </label>
+
+        <!-- Net Banking Option -->
+        <label class="p-3 border rounded-3 d-flex align-items-center justify-content-between cursor-pointer" [class.border-primary]="shippingForm.paymentMethod === 'netbanking'" [class.bg-light]="shippingForm.paymentMethod === 'netbanking'">
+          <div class="d-flex align-items-center gap-2">
+            <input type="radio" name="paymentMethod" value="netbanking" [(ngModel)]="shippingForm.paymentMethod" class="form-check-input mt-0">
+            <div>
+              <span class="fw-semibold small d-block">Net Banking</span>
+              <span class="text-muted extra-small">HDFC, ICICI, SBI, Axis &amp; 40+ Indian banks</span>
+            </div>
+          </div>
+          <i class="bi bi-bank text-secondary"></i>
+        </label>
+
+        <!-- Credit/Debit Cards -->
+        <label class="p-3 border rounded-3 d-flex align-items-center justify-content-between cursor-pointer" [class.border-primary]="shippingForm.paymentMethod === 'card'" [class.bg-light]="shippingForm.paymentMethod === 'card'">
+          <div class="d-flex align-items-center gap-2">
+            <input type="radio" name="paymentMethod" value="card" [(ngModel)]="shippingForm.paymentMethod" class="form-check-input mt-0">
+            <div>
+              <span class="fw-semibold small d-block">Credit / Debit Card</span>
+              <span class="text-muted extra-small">Visa, MasterCard, RuPay, Maestro</span>
+            </div>
+          </div>
+          <i class="bi bi-credit-card-2-front text-secondary"></i>
+        </label>
+
+        <!-- Cash on Delivery -->
+        <label class="p-3 border rounded-3 d-flex align-items-center justify-content-between cursor-pointer" [class.border-primary]="shippingForm.paymentMethod === 'cod'" [class.bg-light]="shippingForm.paymentMethod === 'cod'">
+          <div class="d-flex align-items-center gap-2">
+            <input type="radio" name="paymentMethod" value="cod" [(ngModel)]="shippingForm.paymentMethod" class="form-check-input mt-0">
+            <div>
+              <span class="fw-semibold small d-block">Cash on Delivery (COD)</span>
+              <span class="text-muted extra-small">Pay with cash or UPI at your doorstep</span>
+            </div>
+          </div>
+          <i class="bi bi-cash-stack text-secondary"></i>
+        </label>
+      </div>
+
+      <!-- Amount Summary in INR -->
+      <div class="p-3 bg-light rounded-3 border mb-3">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>Payable Amount:</span>
+          <span class="fw-bold text-dark">{{ cartService.grandTotal() | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="extra-small text-muted">Includes 18% GST and Doorstep Delivery</div>
+      </div>
+
+      <button 
+        type="button" 
+        class="btn btn-primary w-100 py-2 fw-semibold rounded-2 shadow-sm d-flex align-items-center justify-content-center gap-2"
+        [disabled]="isProcessing"
+        (click)="onPlaceOrder()">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm" role="status"></span>
+        <span>{{ isProcessing ? 'Verifying Payment...' : 'Confirm & Place Order' }}</span>
+      </button>
+    </div>
+
+    <!-- STEP 1: Standard Cart Flow -->
+    <ng-container *ngIf="step === 'cart'">
+      <!-- Free Shipping Tracker in INR -->
+      <div class="p-3 bg-white border-bottom">
+        <div class="d-flex justify-content-between align-items-center small mb-1">
+          <span class="text-muted">
+            <i class="bi bi-truck me-1"></i>
+            {{ cartService.freeShippingRemaining() === 0 ? 'You unlocked Free Express Shipping in India!' : 'Add ' + (cartService.freeShippingRemaining() | currency:'INR':'symbol':'1.0-0') + ' for Free Shipping' }}
+          </span>
+          <span class="fw-semibold text-dark">
+            {{ cartService.subtotal() | currency:'INR':'symbol':'1.0-0' }} / {{ cartService.freeShippingThreshold | currency:'INR':'symbol':'1.0-0' }}
+          </span>
+        </div>
+        <div class="progress" style="height: 6px;">
+          <div 
+            class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
+            role="progressbar" 
+            [style.width.%]="(cartService.subtotal() / cartService.freeShippingThreshold) * 100">
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="cartService.items().length === 0" class="my-auto text-center p-4">
+        <div class="text-secondary mb-3">
+          <i class="bi bi-cart-x fs-1 opacity-50"></i>
+        </div>
+        <h6 class="fw-bold text-dark mb-1">Your bag is empty</h6>
+        <p class="text-muted small mb-3">Explore our curated collection in Indian Rupees.</p>
+        <button class="btn btn-outline-primary btn-sm rounded-2 px-3" (click)="cartService.closeCart()">
+          Explore Products
+        </button>
+      </div>
+
+      <!-- Cart Items List with INR Currency Pipe -->
+      <div *ngIf="cartService.items().length > 0" class="flex-grow-1 overflow-y-auto px-4 py-3 divide-y">
+        <div 
+          *ngFor="let item of cartService.items()" 
+          class="d-flex align-items-center gap-3 py-3 border-bottom">
+          <!-- Thumbnail Image -->
+          <img 
+            [src]="item.product.imageUrl" 
+            [alt]="item.product.name" 
+            class="rounded-2 object-fit-cover bg-light border" 
+            style="width: 64px; height: 64px;"
+            referrerPolicy="no-referrer">
+
+          <!-- Item Details -->
+          <div class="flex-grow-1 min-w-0">
+            <h6 class="small fw-semibold text-truncate mb-1 text-dark">
+              {{ item.product.name }}
+            </h6>
+            <div class="text-muted small mb-2 font-monospace">
+              {{ item.product.price | currency:'INR':'symbol':'1.2-2' }} each
+            </div>
+
+            <!-- Quantity Stepper Controls -->
+            <div class="d-flex align-items-center gap-2">
+              <div class="btn-group btn-group-sm border rounded-2" role="group">
+                <button 
+                  type="button" 
+                  class="btn btn-light px-2 py-0" 
+                  (click)="onDecrement(item.product.id, item.quantity)">
+                  <i class="bi bi-dash"></i>
+                </button>
+                <span class="px-2 py-0 small fw-semibold bg-white d-flex align-items-center">
+                  {{ item.quantity }}
+                </span>
+                <button 
+                  type="button" 
+                  class="btn btn-light px-2 py-0" 
+                  [disabled]="item.quantity >= item.product.stock"
+                  (click)="onIncrement(item.product.id, item.quantity)">
+                  <i class="bi bi-plus"></i>
+                </button>
+              </div>
+
+              <!-- Delete Button -->
+              <button 
+                type="button" 
+                class="btn btn-link text-danger p-0 ms-auto small text-decoration-none"
+                (click)="onRemove(item.product.id)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Total per item in INR -->
+          <div class="text-end fw-semibold text-dark small text-nowrap font-monospace">
+            {{ (item.product.price * item.quantity) | currency:'INR':'symbol':'1.2-2' }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Offcanvas Footer: Cost breakdown in INR & Checkout Trigger -->
+      <div *ngIf="cartService.items().length > 0" class="border-top bg-light p-4">
+        <div class="d-flex justify-content-between small text-muted mb-2">
+          <span>Subtotal</span>
+          <span class="text-dark fw-medium">{{ cartService.subtotal() | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="d-flex justify-content-between small text-muted mb-2">
+          <span>Estimated GST (18%)</span>
+          <span class="text-dark fw-medium">{{ cartService.tax() | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="d-flex justify-content-between small text-muted mb-3">
+          <span>Shipping Fee</span>
+          <span class="text-dark fw-medium">
+            {{ cartService.shippingFee() === 0 ? 'FREE' : (cartService.shippingFee() | currency:'INR':'symbol':'1.2-2') }}
+          </span>
+        </div>
+        <div class="d-flex justify-content-between fs-5 fw-bold text-dark pt-2 border-top mb-3">
+          <span>Total</span>
+          <span class="text-primary">{{ cartService.grandTotal() | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+
+        <button 
+          type="button" 
+          class="btn btn-primary w-100 py-2 fw-semibold rounded-2 shadow-sm d-flex align-items-center justify-content-center gap-2"
+          (click)="goToShipping()">
+          <span>Proceed to Indian Checkout</span>
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+    </ng-container>
+  </div>
+</div>

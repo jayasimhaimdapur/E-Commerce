@@ -1,0 +1,6 @@
+{
+  "name": "Spring Boot & Angular E-Commerce Architecture",
+  "description": "Production-grade Full-Stack E-Commerce platform featuring Spring Boot 3 REST API, MySQL 8.0, and Angular 18+ with Bootstrap 5.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

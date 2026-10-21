@@ -1,0 +1,69 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top border-bottom border-secondary border-opacity-25 shadow-sm py-2">
+  <div class="container-xl d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <!-- Brand Logo & Top Developer Badge -->
+    <div class="d-flex align-items-center gap-3">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white fw-bold tracking-tight text-decoration-none m-0" href="#">
+        <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-1 px-2 fw-black shadow-sm">
+          <i class="bi bi-box-seam-fill me-1"></i> APEX
+        </span>
+        <span class="fs-5 text-light">COMMERCE</span>
+      </a>
+
+      <!-- Header Developer Badge -->
+      <a href="https://github.com/jayasimhaimdapur" target="_blank" rel="noopener noreferrer" class="badge rounded-pill bg-primary bg-opacity-20 text-info border border-info border-opacity-25 py-1 px-2.5 d-none d-sm-inline-flex align-items-center gap-1 text-decoration-none">
+        <span class="spinner-grow spinner-grow-sm text-success me-1" style="width: 0.45rem; height: 0.45rem;" role="status"></span>
+        Engineered by Jayasimha Imdapur
+      </a>
+    </div>
+
+    <!-- Category Navigation -->
+    <div class="d-none d-lg-flex align-items-center gap-1">
+      <button 
+        type="button" 
+        class="btn btn-sm rounded-pill px-3 py-1 text-light border-0"
+        [class.bg-primary]="activeCategory === 'all'"
+        [class.text-white]="activeCategory === 'all'"
+        [class.bg-transparent]="activeCategory !== 'all'"
+        (click)="onSelectCategory('all')">
+        All
+      </button>
+
+      <button 
+        *ngFor="let cat of categories" 
+        type="button" 
+        class="btn btn-sm rounded-pill px-3 py-1 text-light border-0"
+        [class.bg-primary]="activeCategory.toLowerCase() === cat.toLowerCase()"
+        [class.text-white]="activeCategory.toLowerCase() === cat.toLowerCase()"
+        [class.bg-transparent]="activeCategory.toLowerCase() !== cat.toLowerCase()"
+        (click)="onSelectCategory(cat)">
+        {{ cat }}
+      </button>
+    </div>
+
+    <!-- Actions: Admin Create + Interactive Cart Counter -->
+    <div class="d-flex align-items-center gap-2">
+      <button 
+        type="button" 
+        class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 rounded-2"
+        (click)="openAdminModal.emit()"
+        title="Admin: Create Product (POST /api/products)">
+        <i class="bi bi-plus-lg text-primary"></i>
+        <span class="d-none d-sm-inline">Add Product</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="btn btn-primary btn-sm position-relative d-flex align-items-center gap-2 px-3 rounded-2 shadow-sm"
+        (click)="toggleCart()"
+        aria-label="View Cart">
+        <i class="bi bi-bag-fill fs-6"></i>
+        <span class="fw-medium d-none d-sm-inline">Cart</span>
+        <span 
+          *ngIf="cartService.totalItemCount() > 0" 
+          class="badge bg-danger rounded-pill px-2 py-0.5 ms-1">
+          {{ cartService.totalItemCount() }}
+        </span>
+      </button>
+    </div>
+  </div>
+</nav>
